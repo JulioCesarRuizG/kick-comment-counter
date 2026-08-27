@@ -1,0 +1,91 @@
+/*
+  Pestaña "CSS" del widget personalizado de StreamElements.
+  Copia y pega TODO este contenido en esa pestaña.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap');
+
+:root {
+  --bar-color: {{barColor}};
+  --bg-color: {{bgColor}};
+  --text-color: {{textColor}};
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+.counter-widget {
+  width: 360px;
+  padding: 16px 20px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.counter-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  margin-bottom: 8px;
+  opacity: 0.9;
+}
+
+.counter-numbers {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.counter-numbers .sep {
+  opacity: 0.5;
+  margin: 0 4px;
+}
+
+#goal {
+  opacity: 0.6;
+}
+
+.progress-track {
+  width: 100%;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--bar-color);
+  border-radius: 7px;
+  transition: width 0.4s ease;
+}
+
+.counter-widget.goal-reached .progress-bar {
+  background: linear-gradient(90deg, var(--bar-color), #ffffff, var(--bar-color));
+  background-size: 200% 100%;
+  animation: shine 1.5s linear infinite;
+}
+
+.counter-widget.goal-reached .counter-title {
+  color: var(--bar-color);
+}
+
+@keyframes shine {
+  0% { background-position: 0% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.counter-status {
+  margin-top: 6px;
+  font-size: 11px;
+  opacity: 0.55;
+  min-height: 14px;
+}

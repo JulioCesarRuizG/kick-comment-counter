@@ -1,0 +1,87 @@
+{
+  "kickChannel": {
+    "type": "text",
+    "label": "Usuario del canal de Kick (ej: elrubius)",
+    "value": ""
+  },
+  "chatroomId": {
+    "type": "text",
+    "label": "Chatroom ID de Kick (ver README para obtenerlo)",
+    "value": ""
+  },
+  "goal": {
+    "type": "number",
+    "label": "Meta de comentarios",
+    "value": 1000
+  },
+  "title": {
+    "type": "text",
+    "label": "Titulo del contador",
+    "value": "Meta de comentarios"
+  },
+  "ignoredUsers": {
+    "type": "text",
+    "label": "Usuarios a ignorar, separados por coma (bots)",
+    "value": "botrix,streamelements"
+  },
+  "resetCommand": {
+    "type": "text",
+    "label": "Comando en el chat para reiniciar el contador (solo el streamer)",
+    "value": "!resetcontador"
+  },
+  "goalCommand": {
+    "type": "text",
+    "label": "Comando en el chat para cambiar la meta, ej: !meta 1500 (solo el streamer)",
+    "value": "!meta"
+  },
+  "inactivityResetHours": {
+    "type": "number",
+    "label": "Horas sin mensajes para asumir que empezo un stream nuevo",
+    "value": 5
+  },
+  "wordVarietyThreshold": {
+    "type": "number",
+    "label": "Filtro anti-spam (0 a 1). Mas alto = mas estricto (exige mas variedad de palabras). Ej: 0.5 por defecto, 0.6 mas estricto, 0.3 mas permisivo",
+    "value": 0.5
+  },
+  "minWords": {
+    "type": "number",
+    "label": "Minimo de palabras validas para que un mensaje cuente",
+    "value": 3
+  },
+  "blockedWordsEnabled": {
+    "type": "checkbox",
+    "label": "Filtrar insultos y palabras discriminatorias (no cuentan si el mensaje contiene alguna)",
+    "value": true
+  },
+  "extraBlockedWords": {
+    "type": "text",
+    "label": "Palabras extra a bloquear, separadas por coma (ademas de la lista base)",
+    "value": ""
+  },
+  "barColor": {
+    "type": "colorpicker",
+    "label": "Color de la barra de progreso",
+    "value": "#53FC18"
+  },
+  "bgColor": {
+    "type": "colorpicker",
+    "label": "Color de fondo",
+    "value": "#111111"
+  },
+  "textColor": {
+    "type": "colorpicker",
+    "label": "Color del texto",
+    "value": "#FFFFFF"
+  },
+  "pusherAppKey": {
+    "type": "text",
+    "label": "Avanzado: Pusher App Key de Kick (no tocar salvo que el contador deje de funcionar)",
+    "value": "32cbd69e4b950bf97679"
+  },
+  "pusherCluster": {
+    "type": "text",
+    "label": "Avanzado: Cluster de Pusher",
+    "value": "us2"
+  }
+}

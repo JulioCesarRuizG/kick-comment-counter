@@ -1,0 +1,381 @@
+<!--
+  preview.html — SOLO para ver el widget en el navegador y probar estilos.
+  Esto NO se pega en StreamElements (para eso están widget.html/css/js/fields.json).
+  Es un simulador local: no se conecta a Kick, solo genera mensajes falsos
+  para que puedas ver cómo se ve el contador moviéndose y llegando a la meta.
+-->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Preview - Contador de comentarios Kick</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap');
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    font-family: 'Poppins', sans-serif;
+    background: #1b1d22;
+    color: #eee;
+  }
+
+  .layout {
+    display: flex;
+    height: 100%;
+    min-height: 100vh;
+  }
+
+  /* ---- Columna izquierda: "escenario" tipo OBS ---- */
+  .stage-wrap {
+    flex: 1 1 60%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background:
+      linear-gradient(45deg, #2a2c33 25%, transparent 25%) -20px 0/ 40px 40px,
+      linear-gradient(-45deg, #2a2c33 25%, transparent 25%) -20px 0/ 40px 40px,
+      linear-gradient(45deg, transparent 75%, #2a2c33 75%) -20px 0/ 40px 40px,
+      linear-gradient(-45deg, transparent 75%, #2a2c33 75%) -20px 0/ 40px 40px,
+      #202127;
+  }
+
+  .stage-hint {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    font-size: 12px;
+    opacity: 0.5;
+  }
+
+  /* ---- Columna derecha: panel de control ---- */
+  .panel {
+    flex: 0 0 340px;
+    background: #16171b;
+    padding: 24px;
+    overflow-y: auto;
+    border-left: 1px solid #2a2c33;
+  }
+
+  .panel h1 {
+    font-size: 16px;
+    margin: 0 0 4px;
+  }
+
+  .panel p.sub {
+    font-size: 12px;
+    opacity: 0.55;
+    margin: 0 0 20px;
+    line-height: 1.4;
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    opacity: 0.75;
+    margin-bottom: 5px;
+  }
+
+  .field input[type="text"],
+  .field input[type="number"] {
+    width: 100%;
+    padding: 7px 8px;
+    border-radius: 6px;
+    border: 1px solid #33353c;
+    background: #1f2127;
+    color: #eee;
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  .field input[type="color"] {
+    width: 100%;
+    height: 32px;
+    border: 1px solid #33353c;
+    border-radius: 6px;
+    background: #1f2127;
+    padding: 2px;
+  }
+
+  .row3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  button {
+    flex: 1 1 auto;
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .btn-primary { background: #53FC18; color: #111; }
+  .btn-secondary { background: #2a2c33; color: #eee; }
+  .btn-secondary:hover { background: #33353c; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 12px;
+    opacity: 0.85;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid #2a2c33;
+    margin: 18px 0;
+  }
+
+  /* ================= Widget real (copia de widget.html/css) ================= */
+
+  .counter-widget {
+    width: 360px;
+    padding: 16px 20px;
+    background: var(--bg-color, #111111);
+    color: var(--text-color, #ffffff);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .counter-title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-bottom: 8px;
+    opacity: 0.9;
+  }
+
+  .counter-numbers {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .counter-numbers .sep {
+    opacity: 0.5;
+    margin: 0 4px;
+  }
+
+  #goal {
+    opacity: 0.6;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 14px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.15);
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--bar-color, #53FC18);
+    border-radius: 7px;
+    transition: width 0.4s ease;
+  }
+
+  .counter-widget.goal-reached .progress-bar {
+    background: linear-gradient(90deg, var(--bar-color, #53FC18), #ffffff, var(--bar-color, #53FC18));
+    background-size: 200% 100%;
+    animation: shine 1.5s linear infinite;
+  }
+
+  .counter-widget.goal-reached .counter-title {
+    color: var(--bar-color, #53FC18);
+  }
+
+  @keyframes shine {
+    0% { background-position: 0% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .counter-status {
+    margin-top: 6px;
+    font-size: 11px;
+    opacity: 0.55;
+    min-height: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <div class="stage-wrap">
+    <div class="stage-hint">Simulación del fondo de OBS (transparente)</div>
+
+    <!-- ====== esto es exactamente widget.html ====== -->
+    <div id="widget" class="counter-widget">
+      <div id="title" class="counter-title">Meta de comentarios</div>
+      <div class="counter-numbers">
+        <span id="count">0</span>
+        <span class="sep">/</span>
+        <span id="goal">1000</span>
+      </div>
+      <div class="progress-track">
+        <div id="bar" class="progress-bar"></div>
+      </div>
+      <div id="status" class="counter-status"></div>
+    </div>
+    <!-- ====== fin widget.html ====== -->
+
+  </div>
+
+  <div class="panel">
+    <h1>Panel de pruebas</h1>
+    <p class="sub">
+      Cambia estos valores para ver el widget en vivo. Son los mismos campos
+      que vas a configurar en la pestaña "Fields" de StreamElements.
+    </p>
+
+    <div class="field">
+      <label for="in-title">Título del contador</label>
+      <input type="text" id="in-title" value="Meta de comentarios">
+    </div>
+
+    <div class="field">
+      <label for="in-goal">Meta de comentarios</label>
+      <input type="number" id="in-goal" value="1000" min="1">
+    </div>
+
+    <div class="field">
+      <label>Colores (barra / fondo / texto)</label>
+      <div class="row3">
+        <input type="color" id="in-bar" value="#53fc18">
+        <input type="color" id="in-bg" value="#111111">
+        <input type="color" id="in-text" value="#ffffff">
+      </div>
+    </div>
+
+    <hr>
+
+    <p class="sub" style="margin-bottom:8px;">
+      Simulador de chat (no usa Kick real, solo para ver la animación):
+    </p>
+
+    <div class="buttons">
+      <button class="btn-primary" id="btn-msg">+1 comentario</button>
+      <button class="btn-secondary" id="btn-burst">+10 comentarios</button>
+    </div>
+    <div class="buttons">
+      <button class="btn-secondary" id="btn-auto">▶ Auto-demo</button>
+      <button class="btn-secondary" id="btn-reset">Reiniciar contador</button>
+    </div>
+
+    <div class="toggle-row">
+      <input type="checkbox" id="in-autoreached" checked>
+      <label for="in-autoreached">Detener auto-demo al llegar a la meta</label>
+    </div>
+  </div>
+</div>
+
+<script>
+  const els = {
+    title: document.getElementById('title'),
+    count: document.getElementById('count'),
+    goal: document.getElementById('goal'),
+    bar: document.getElementById('bar'),
+    widget: document.getElementById('widget'),
+  };
+
+  let count = 0;
+  let goal = 1000;
+
+  function render() {
+    els.count.textContent = count.toLocaleString('es-ES');
+    els.goal.textContent = goal.toLocaleString('es-ES');
+    const pct = goal > 0 ? Math.min(100, (count / goal) * 100) : 0;
+    els.bar.style.width = pct.toFixed(2) + '%';
+    els.widget.classList.toggle('goal-reached', goal > 0 && count >= goal);
+  }
+
+  function setVar(name, value) {
+    document.documentElement.style.setProperty(name, value);
+  }
+
+  document.getElementById('in-title').addEventListener('input', function (e) {
+    els.title.textContent = e.target.value || 'Meta de comentarios';
+  });
+
+  document.getElementById('in-goal').addEventListener('input', function (e) {
+    goal = parseInt(e.target.value, 10) || 1000;
+    render();
+  });
+
+  document.getElementById('in-bar').addEventListener('input', function (e) {
+    setVar('--bar-color', e.target.value);
+  });
+  document.getElementById('in-bg').addEventListener('input', function (e) {
+    setVar('--bg-color', e.target.value);
+  });
+  document.getElementById('in-text').addEventListener('input', function (e) {
+    setVar('--text-color', e.target.value);
+  });
+
+  document.getElementById('btn-msg').addEventListener('click', function () {
+    count += 1;
+    render();
+  });
+
+  document.getElementById('btn-burst').addEventListener('click', function () {
+    count += 10;
+    render();
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', function () {
+    count = 0;
+    render();
+  });
+
+  let autoTimer = null;
+  const autoBtn = document.getElementById('btn-auto');
+
+  autoBtn.addEventListener('click', function () {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      autoBtn.textContent = '▶ Auto-demo';
+      return;
+    }
+    autoBtn.textContent = '⏸ Detener demo';
+    autoTimer = setInterval(function () {
+      const stopAtGoal = document.getElementById('in-autoreached').checked;
+      if (stopAtGoal && count >= goal) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        autoBtn.textContent = '▶ Auto-demo';
+        return;
+      }
+      count += Math.floor(Math.random() * 4) + 1;
+      render();
+    }, 350);
+  });
+
+  render();
+</script>
+</body>
+</html>
